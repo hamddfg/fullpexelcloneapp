@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PexClone AI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar__logo">PexClone AI</div>
+    <div class="navbar__actions">
+      <button class="btn btn--ghost" onclick="openAuthModal()">Join</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero__bg"></div>
+      <div class="hero__content">
+        <span class="eyebrow">Free stock photos & videos</span>
+        <h1>The best visuals for your next project, powered by creators and AI.</h1>
+        <p>Search from millions of high-quality images, videos, and AI-inspired prompts.</p>
+
+        <div class="hero__search">
+          <div class="hero__search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a8 8 0 1 1 5.293-14.293A8 8 0 0 1 10 18zm0-2a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm8.707 3.293-3.386-3.386" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Search beautiful photos, videos, wallpapers..." oninput="showSuggestions()" />
+          </div>
+          <button class="btn btn--primary" onclick="searchMedia()">Search</button>
+          <div id="suggestions" class="search-suggestions"></div>
+        </div>
+
+        <div class="hero__tags">
+          <button onclick="quickSearch('nature')">Nature</button>
+          <button onclick="quickSearch('city')">City</button>
+          <button onclick="quickSearch('travel')">Travel</button>
+          <button onclick="quickSearch('technology')">Technology</button>
+          <button onclick="quickSearch('minimal')">Minimal</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--cards">
+      <div class="section__header">
+        <div>
+          <p class="eyebrow">Trend collection</p>
+          <h2>Trending inspirations</h2>
+        </div>
+        <button class="btn btn--ghost" onclick="quickSearch('dreamy landscape')">Explore</button>
+      </div>
+
+      <div class="featured-grid">
+        <article class="featured-card" style="background-image:url('https://images.pexels.com/photos/248771/pexels-photo-248771.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940');">
+          <div>
+            <span>Nature</span>
+            <h3>Forest escapes</h3>
+          </div>
+        </article>
+        <article class="featured-card" style="background-image:url('https://images.pexels.com/photos/712786/pexels-photo-712786.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940');">
+          <div>
+            <span>Urban</span>
+            <h3>City atmosphere</h3>
+          </div>
+        </article>
+        <article class="featured-card" style="background-image:url('https://images.pexels.com/photos/1181357/pexels-photo-1181357.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940');">
+          <div>
+            <span>Abstract</span>
+            <h3>Creative moods</h3>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="gallerySection">
+      <div class="section__header">
+        <div>
+          <p class="eyebrow">Gallery</p>
+          <h2>Image search results</h2>
+        </div>
+        <button class="btn btn--ghost" onclick="searchMedia(currentQuery || 'featured')">Refresh</button>
+      </div>
+      <div class="masonry-grid" id="imageContainer"></div>
+      <div class="load-more">
+        <button class="btn btn--secondary" onclick="searchMedia(null, true)">Load more images</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__header">
+        <div>
+          <p class="eyebrow">Video</p>
+          <h2>Curated videos</h2>
+        </div>
+      </div>
+      <div class="video-grid" id="videoContainer"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="videoModal" onclick="if(event.target === this) closeVideo()">
+    <div class="modal__panel video-modal__panel">
+      <button class="modal__close" onclick="closeVideo()">×</button>
+      <video id="modalVideo" controls></video>
+      <div class="modal__actions">
+        <button class="btn btn--primary" onclick="downloadModalVideo()">Download video</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="authModal" onclick="if(event.target === this) closeAuthModal()">
+    <div class="modal__panel auth-modal__panel">
+      <button class="modal__close" onclick="closeAuthModal()">×</button>
+      <div class="auth-modal__header">
+        <div>
+          <h2 id="authTitle">Log in to PexClone</h2>
+          <p>Access favorites, downloads, and personalized suggestions.</p>
+        </div>
+        <div class="auth-modal__tabs">
+          <button id="loginTab" class="tab active" onclick="toggleAuthMode('login')">Login</button>
+          <button id="signupTab" class="tab" onclick="toggleAuthMode('signup')">Sign up</button>
+        </div>
+      </div>
+      <form class="auth-form" onsubmit="event.preventDefault(); submitAuthForm();">
+        <div class="form-row form-row--name" id="nameRow">
+          <label for="name">Full name</label>
+          <input id="name" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn--primary btn--full" type="submit">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
